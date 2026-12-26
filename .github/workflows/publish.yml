@@ -1,7 +1,7 @@
 name: Publish one game catalog (shared steps)
 
 # Reusable workflow called by magic.yml and altered.yml (one workflow per game, ADR-0007 in
-# krakenedcards/krakened). Downloads the source export, packs it in format 2 with the Krakened
+# krakenedcards/krakened). Downloads the source export, packs it (format 3 for magic, 2 for altered) with the Krakened
 # core, signs the manifest (Ed25519), publishes a release and updates index/<game>.json.
 #
 # Secrets (repository settings of krakened-catalog):
@@ -97,8 +97,10 @@ jobs:
           fi
           # Run number and attempt: a re-run downloads a new export, so it gets a new version.
           version="${GAME}-${day}-r${GITHUB_RUN_NUMBER}-a${GITHUB_RUN_ATTEMPT}"
+          # Format 3 (magic): token links from Scryfall all_parts (T-176). Altered stays in format 2.
+          if [ "$GAME" = "magic" ]; then fmt=3; else fmt=2; fi
           target/release/catalog-pack --version "$version" --scope closed_test \
-            --out "$RUNNER_TEMP/pack" --format 2 --raw data/catalog --game "$GAME"
+            --out "$RUNNER_TEMP/pack" --format "$fmt" --raw data/catalog --game "$GAME"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           cards=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['files'][0]['cards'])" "$RUNNER_TEMP/pack/manifest.json")
           echo "cards=$cards" >> "$GITHUB_OUTPUT"

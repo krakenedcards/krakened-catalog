@@ -7,7 +7,7 @@ Catalogues de cartes publiés pour l'application [Krakened](https://github.com/k
 ## Contenu
 
 - Une publication (*release*) par version et par jeu, nommée `<jeu>-<date des données>-r<run>-a<tentative>` :
-  - `manifest.json` : format 2 du paquet Krakened (version, portée, sources avec origine, date de collecte et conditions, taille, SHA-256 et nombre de cartes du fichier) ;
+  - `manifest.json` : format 3 du paquet Krakened pour Magic (chaque fiche porte `tokens`, les jetons qu'elle crée, tirés du champ `all_parts` de Scryfall), format 2 pour Altered (version, portée, sources avec origine, date de collecte et conditions, taille, SHA-256 et nombre de cartes du fichier) ;
   - `manifest.json.sig` : signature Ed25519 du manifeste (128 caractères hexadécimaux) ;
   - `magic.jsonl.gz` ou `altered.jsonl.gz` : une fiche canonique par ligne.
 - `index/<jeu>.json` : version publiée la plus récente du jeu (`catalog_version`, `release_tag`, `manifest_sha256`, `cards`). Une publication est refusée si le nombre de cartes baisse de plus de 5 % (variable `CATALOG_MAX_DROP_PERCENT`).
