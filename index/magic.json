@@ -1,8 +1,8 @@
 {
   "format": 1,
   "game": "magic",
-  "catalog_version": "magic-2026-12-27-r4-a1",
-  "release_tag": "magic-2026-12-27-r4-a1",
-  "manifest_sha256": "6a2fbb4717828ea40b5a607a6420a115e252b38852a56dec088bca66603107bc",
+  "catalog_version": "magic-2027-01-01-r5-a1",
+  "release_tag": "magic-2027-01-01-r5-a1",
+  "manifest_sha256": "5492cf6ce9fafb56f30621f4c0fe9343a357e42ca8885b66b079eae8ee6cd537",
   "cards": 39407
 }
