@@ -28,6 +28,9 @@ def card_count(archive: Path, game: str, name: str) -> int:
         manifest = json.load(tar.extractfile("manifest.json"))
         if manifest["decks"]:
             sys.exit(f"{archive.name}: a set must not contain decks")
+        for member in tar.getnames():
+            if member != "manifest.json" and not member.startswith(("custom-cards/", "custom-art/")):
+                sys.exit(f"{archive.name}: unexpected entry {member}")
         for entry in manifest["custom_cards"]:
             card = json.load(tar.extractfile(entry["file"]))
             if card["game"] != game or (card.get("set") or {}).get("name") != name:

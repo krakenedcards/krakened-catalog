@@ -74,7 +74,7 @@ jobs:
           pub=apps/krakened/src-tauri/catalog/catalog-signing.pub
           target/release/catalog-sign sign "$RUNNER_TEMP/pack/manifest.json" > /dev/null
           python3 ../scripts/sets_manifest.py --index "$RUNNER_TEMP/pack/manifest.json" "$RUNNER_TEMP/sets.json"
-          # Same checks as the application: index, signature, sizes and digests.
+          # Checks of the application on the index, signature, sizes and digests (not the cards).
           target/release/catalog-sign verify-sets "$RUNNER_TEMP/sets.json" "$RUNNER_TEMP/pack" "$(cat "$pub")"
 
       - name: Publish the release
