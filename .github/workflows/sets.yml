@@ -16,6 +16,7 @@ on:
         description: Temporary branch holding sets.json and the archives
         type: string
         required: true
+        default: claude/project-thread-9mdv0k
 
 permissions:
   contents: write
