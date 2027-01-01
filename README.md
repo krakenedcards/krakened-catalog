@@ -7,7 +7,7 @@ Catalogues de cartes publiés pour l'application [Krakened](https://github.com/k
 ## Contenu
 
 - Une publication (*release*) par version et par jeu, nommée `<jeu>-<date des données>-r<run>-a<tentative>` :
-  - `manifest.json` : format 3 du paquet Krakened pour Magic (chaque fiche porte `tokens`, les jetons qu'elle crée, tirés du champ `all_parts` de Scryfall), format 2 pour Altered (version, portée, sources avec origine, date de collecte et conditions, taille, SHA-256 et nombre de cartes du fichier) ;
+  - `manifest.json` : format 4 du paquet Krakened pour Magic (chaque fiche porte `tokens`, les jetons qu'elle crée, tirés du champ `all_parts` de Scryfall, l'artiste de chaque impression, l'absence d'image chez Scryfall et, s'il y a lieu, `unofficial_fr`, notre traduction), format 2 pour Altered (version, portée, sources avec origine, date de collecte et conditions, taille, SHA-256 et nombre de cartes du fichier) ;
   - `manifest.json.sig` : signature Ed25519 du manifeste (128 caractères hexadécimaux) ;
   - `magic.jsonl.gz` ou `altered.jsonl.gz` : une fiche canonique par ligne.
 - `index/<jeu>.json` : version publiée la plus récente du jeu (`catalog_version`, `release_tag`, `manifest_sha256`, `cards`). Une publication est refusée si le nombre de cartes baisse de plus de 5 % (variable `CATALOG_MAX_DROP_PERCENT`).
@@ -20,6 +20,12 @@ L'application vérifiera (tâche T-45) la signature avec la clé publique qu'ell
 |---|---|---|
 | Magic | Export `all_cards` de [Scryfall](https://scryfall.com/docs/api), réduit aux impressions `en` et `fr` | Textes des cartes © Wizards of the Coast. Krakened n'est ni produit ni approuvé par Wizards of the Coast. |
 | Altered | API communautaire [Altered Core](https://cards.alteredcore.org/api) (non affiliée à Equinox) ; cartes Uniques exclues | Données des cartes © Equinox. Krakened n'est pas affilié à Equinox. |
+
+## Traductions non officielles
+
+`translations/magic-fr.jsonl` donne le nom et le texte français de cartes Magic qui n'ont jamais été imprimées en français (1 286 cartes). Ces traductions sont les nôtres : ni Wizards of the Coast ni Scryfall ne les ont écrites ou approuvées, et l'application les affiche avec la mention « Traduction non officielle ». Le texte français officiel passe toujours avant.
+
+Une carte par ligne : `{"oracle_id", "name", "source", "faces": [{"name", "text"}]}`. `source` est le début (16 caractères) du SHA-256 des textes anglais des faces, joints par `\n//\n` : si le texte anglais change, la traduction est ignorée et signalée dans le journal de publication, jusqu'à sa mise à jour. Chaque texte garde le nombre de lignes et les symboles `{…}` de l'anglais, sinon la publication échoue. Les 48 planches d'autocollants d'Unfinity ne sont pas traduites.
 
 ## Sets créés par des fans
 
