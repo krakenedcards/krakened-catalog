@@ -1,0 +1,113 @@
+name: Publish the custom sets
+
+# Fan-made sets (T-243, T-273 in krakenedcards/krakened): .krakened archives of custom cards, with
+# their images, published apart from the official catalogs. Manual trigger only.
+#
+# The archives are never committed to main: they are read from a temporary branch (input `source`),
+# to delete after the run. That branch holds sets.json and the <id>.krakened files:
+#   [{"id": "radeau", "game": "altered", "name": "…", "author": "…", "terms": "…"}]
+# Every set to keep must be in it: a publication replaces the previous list.
+#
+# Secrets: same as publish.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Temporary branch holding sets.json and the archives
+        type: string
+        required: true
+        default: claude/project-thread-9mdv0k
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-sets
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check out the archives
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.source }}
+          path: source
+          persist-credentials: false
+
+      - name: Check out the Krakened tools (private repository)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: krakenedcards/krakened
+          ssh-key: ${{ secrets.KRAKENED_DEPLOY_KEY }}
+          path: krakened
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: krakened -> target
+
+      - name: Build the signing tool
+        working-directory: krakened
+        run: cargo build --release -q -p krakened-core --bin catalog-sign
+
+      - name: Describe the sets
+        id: pack
+        run: |
+          version="sets-$(date -u +%F)-r${GITHUB_RUN_NUMBER}-a${GITHUB_RUN_ATTEMPT}"
+          python3 scripts/sets_manifest.py source "$RUNNER_TEMP/pack" "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Sign and check against the application's public key
+        working-directory: krakened
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: |
+          pub=apps/krakened/src-tauri/catalog/catalog-signing.pub
+          target/release/catalog-sign sign "$RUNNER_TEMP/pack/manifest.json" > /dev/null
+          python3 ../scripts/sets_manifest.py --index "$RUNNER_TEMP/pack/manifest.json" "$RUNNER_TEMP/sets.json"
+          # Checks of the application on the index, signature, sizes and digests (not the cards).
+          target/release/catalog-sign verify-sets "$RUNNER_TEMP/sets.json" "$RUNNER_TEMP/pack" "$(cat "$pub")"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          {
+            echo "Fan-made sets for the Krakened closed test, with card images."
+            echo
+            python3 scripts/sets_manifest.py --notes "$RUNNER_TEMP/pack/manifest.json"
+            echo
+            echo "Not official, not affiliated with Wizards of the Coast, Blizzard or Equinox. Removed on request of their authors."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" "$RUNNER_TEMP"/pack/* --draft \
+            --repo "$GITHUB_REPOSITORY" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest=false
+          gh release edit "$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Update the index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          cp "$RUNNER_TEMP/sets.json" index/sets.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index/sets.json
+          git commit -m "index: $VERSION"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3; do
+            git pull --rebase -q "$remote" main && git push -q "$remote" HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::Could not push index/sets.json"; exit 1
