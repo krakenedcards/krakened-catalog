@@ -2,7 +2,7 @@
 
 Catalogues de cartes publiés pour l'application [Krakened](https://github.com/krakenedcards) (deckbuilder Magic: The Gathering et Altered), téléchargés à la demande par l'application (ADR-0007 du dépôt de l'application).
 
-**Portée : test fermé.** Ces catalogues sont destinés aux testeurs de Krakened ; le dépôt étant public, les fichiers restent techniquement téléchargeables par tous. Aucune image n'est publiée.
+**Portée : test fermé.** Ces catalogues sont destinés aux testeurs de Krakened ; le dépôt étant public, les fichiers restent techniquement téléchargeables par tous. Aucune image n'est publiée pour les catalogues officiels ; les sets créés par des fans, publiés à part, contiennent les leurs (voir plus bas).
 
 ## Contenu
 
@@ -20,6 +20,19 @@ L'application vérifiera (tâche T-45) la signature avec la clé publique qu'ell
 |---|---|---|
 | Magic | Export `all_cards` de [Scryfall](https://scryfall.com/docs/api), réduit aux impressions `en` et `fr` | Textes des cartes © Wizards of the Coast. Krakened n'est ni produit ni approuvé par Wizards of the Coast. |
 | Altered | API communautaire [Altered Core](https://cards.alteredcore.org/api) (non affiliée à Equinox) ; cartes Uniques exclues | Données des cartes © Equinox. Krakened n'est pas affilié à Equinox. |
+
+## Sets créés par des fans
+
+Publiés à part, sous l'étiquette `sets-<date>-r<run>-a<tentative>` : `manifest.json`, sa signature et une archive `.krakened` par set (cartes personnalisées et images). `index/sets.json` désigne la publication en cours. L'application les importe dans « Mes cartes », jamais dans le catalogue officiel, et ne les propose que dans ses versions de test.
+
+| Set | Auteur | Conditions |
+|---|---|---|
+| Radeau (Altered) | JoliRougeGorge | Projet de fan non commercial ; les illustrations ne sont pas libres de droits et restent à leurs auteurs. |
+| Hearthstone Cube (Magic) | Lihice5669 | Aucune condition de réutilisation trouvée ; textes et images à leurs auteurs. |
+
+Publication décidée par le responsable le 2027-01-01 pour le test fermé, **sans accord des auteurs à ce jour**. Leur accord est à demander avant toute sortie de l'application. À la demande d'un auteur, retirer son set : supprimer la publication et `index/sets.json`, ou republier sans lui.
+
+Pour publier : déposer `sets.json` et les archives sur une branche temporaire, lancer le workflow **Publish the custom sets** depuis `main` avec le nom de cette branche, puis supprimer la branche. Les archives ne vont jamais dans `main` : l'historique Git les garderait.
 
 ## Publier
 
